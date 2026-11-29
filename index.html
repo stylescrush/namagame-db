@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ニコ生ゲーム 作者・作品データベース</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ニコ生ゲーム 作者・作品データベース</h1>
+  <p class="sub">データ更新: <span id="generated-at">-</span>（出典: ニコ生ゲーム公式API / ニコニ・コモンズ）</p>
+  <div id="author-cards" class="cards"></div>
+</header>
+
+<section class="controls">
+  <label>作者
+    <select id="f-author"></select>
+  </label>
+  <label>期間の対象
+    <select id="f-date-field">
+      <option value="createdAt">登録日時</option>
+      <option value="updatedAt">更新日時</option>
+    </select>
+  </label>
+  <label>開始日 <input type="date" id="f-from"></label>
+  <label>終了日 <input type="date" id="f-to"></label>
+  <label>作品名で検索 <input type="search" id="f-text" placeholder="タイトル部分一致"></label>
+  <button id="f-clear" type="button">条件をクリア</button>
+  <span id="hit-count" class="hit"></span>
+</section>
+
+<main>
+  <table id="games">
+    <thead>
+      <tr>
+        <th data-key="id" class="sortable num">作品ID</th>
+        <th data-key="title" class="sortable">作品</th>
+        <th data-key="author" class="sortable">作者</th>
+        <th data-key="launchCount" class="sortable num">起動数</th>
+        <th data-key="children" class="sortable num">子作品登録数</th>
+        <th data-key="createdAt" class="sortable">登録日時</th>
+        <th data-key="updatedAt" class="sortable">更新日時</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <p id="empty" class="empty" hidden>条件に合う作品がありません。</p>
+</main>
+
+<footer>
+  <p>起動数・子作品登録数は公式APIの現在値です。作品名をクリックするとニコ生ゲームのページが開きます。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
