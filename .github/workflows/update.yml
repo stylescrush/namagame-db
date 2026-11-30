@@ -1,9 +1,10 @@
 name: Update data
 
 on:
-  schedule:
-    # 毎日 06:30 JST (21:30 UTC)
-    - cron: "30 21 * * *"
+  # 日次更新は Mobtaire 側の定期処理が担当する。
+  # 理由: namagame 公式APIが GitHub Actions のサーバーからの接続を
+  # 403 で拒否するため（2026-11-30 の手動実行で確認）。
+  # API側の制限が変わった場合に備え、手動実行だけ残す。
   workflow_dispatch:
 
 permissions:
