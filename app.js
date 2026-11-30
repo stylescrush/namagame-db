@@ -49,20 +49,26 @@ function renderCards() {
     wrap.appendChild(div);
   };
   mk("全体", state.games);
-  for (const a of state.authors) {
-    mk(a, state.games.filter((g) => g.author === a));
+  // 作者名で完全一致する作者がいれば、その作者のカードも出す
+  const q = document.getElementById("f-author").value.trim();
+  const matched = [...new Set(state.games.map((g) => g.author))]
+    .filter((a) => a === q);
+  const featured = matched.length ? matched : state.authors;
+  for (const a of featured) {
+    const list = state.games.filter((g) => g.author === a);
+    if (list.length) mk(a, list);
   }
 }
 
 function currentList() {
-  const author = document.getElementById("f-author").value;
+  const author = document.getElementById("f-author").value.trim();
   const field = document.getElementById("f-date-field").value;
   const from = document.getElementById("f-from").value;
   const to = document.getElementById("f-to").value;
   const text = document.getElementById("f-text").value.trim();
 
   let list = state.games.filter((g) => {
-    if (author && g.author !== author) return false;
+    if (author && !g.author.includes(author)) return false;
     if (text && !g.title.includes(text)) return false;
     if (from || to) {
       const day = jstDay(g[field]);
@@ -87,9 +93,11 @@ function currentList() {
 
 function renderTable() {
   const list = currentList();
+  const MAX_ROWS = 1000;
+  const shown = list.slice(0, MAX_ROWS);
   const tbody = document.querySelector("#games tbody");
   tbody.innerHTML = "";
-  for (const g of list) {
+  for (const g of shown) {
     const tr = document.createElement("tr");
 
     const tdId = document.createElement("td");
@@ -135,7 +143,10 @@ function renderTable() {
     tbody.appendChild(tr);
   }
   document.getElementById("empty").hidden = list.length > 0;
-  document.getElementById("hit-count").textContent = `${list.length} 件`;
+  document.getElementById("hit-count").textContent =
+    list.length > MAX_ROWS
+      ? `${list.length.toLocaleString("ja-JP")} 件（上位 ${MAX_ROWS.toLocaleString("ja-JP")} 件を表示。条件で絞ってください）`
+      : `${list.length.toLocaleString("ja-JP")} 件`;
 
   document.querySelectorAll("th.sortable").forEach((th) => {
     const arrow = th.querySelector(".arrow");
@@ -150,30 +161,28 @@ function renderTable() {
 }
 
 async function init() {
-  const res = await fetch("data/games.json", { cache: "no-store" });
+  // データは履歴を持たない data ブランチに置く（常に最新の1件だけ）
+  let res = await fetch(
+    "https://raw.githubusercontent.com/stylescrush/namagame-db/data/data/games.json",
+    { cache: "no-store" }
+  ).catch(() => null);
+  if (!res || !res.ok) {
+    res = await fetch("data/games.json", { cache: "no-store" });
+  }
   const data = await res.json();
   state.games = data.games;
   state.authors = data.authors;
 
   document.getElementById("generated-at").textContent = fmtDateTime(data.generatedAt);
 
-  const sel = document.getElementById("f-author");
-  const optAll = document.createElement("option");
-  optAll.value = "";
-  optAll.textContent = "すべて";
-  sel.appendChild(optAll);
-  for (const a of state.authors) {
-    const o = document.createElement("option");
-    o.value = a;
-    o.textContent = a;
-    sel.appendChild(o);
-  }
-
   renderCards();
   renderTable();
 
   for (const id of ["f-author", "f-date-field", "f-from", "f-to", "f-text"]) {
-    document.getElementById(id).addEventListener("input", renderTable);
+    document.getElementById(id).addEventListener("input", () => {
+      renderCards();
+      renderTable();
+    });
   }
   document.getElementById("f-clear").addEventListener("click", () => {
     document.getElementById("f-author").value = "";
@@ -181,6 +190,7 @@ async function init() {
     document.getElementById("f-from").value = "";
     document.getElementById("f-to").value = "";
     document.getElementById("f-text").value = "";
+    renderCards();
     renderTable();
   });
   document.querySelectorAll("th.sortable").forEach((th) => {
