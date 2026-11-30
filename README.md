@@ -10,10 +10,15 @@
 
 ## 仕組み
 
-- `scripts/collect.py` が公式APIから `data/games.json` を生成
-- GitHub Actions（`.github/workflows/update.yml`）が毎日 06:30 JST に実行し、
-  変化があれば自動コミット
-- GitHub Pages が `index.html` を公開し、ブラウザ側で JSON を読んで描画
+- `scripts/collect.py` が公式APIから `data/games.json` を生成する。2つの収集の合体:
+  - 作者別収集: 対象作者の全作品を毎日最新の値で更新
+  - ID走査: lg番号を `data/scan_state.json` の続きから毎日100件ずつ確認し、
+    公開作品を追加（lg13600まで走査したら完了）
+- データは履歴を持たない `data` ブランチに常に最新1件だけを置く
+  （`scripts/publish_data.sh` が amend + force push で差し替え）。
+  ページはそのデータを raw.githubusercontent.com 経由で読む
+- 日次実行は Mobtaire 側の定期処理が担当（GitHub Actions のサーバーからは
+  公式APIに接続できないため、ワークフローは手動実行のみ）
 
 ## ローカルで収集する場合
 
