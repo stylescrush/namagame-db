@@ -12,8 +12,8 @@
 
 - `scripts/collect.py` が公式APIから `data/games.json` を生成する。2つの収集の合体:
   - 作者別収集: 対象作者の全作品を毎日最新の値で更新
-  - ID走査: lg番号を `data/scan_state.json` の続きから毎日500件ずつ確認し、
-    公開作品を追加（lg13600まで走査したら完了）
+  - ID走査: lg番号を `data/scan_state.json` の続きから毎日1000件ずつ確認し、
+    公開作品を追加（lg13600に到達後は最新のIDを見回る巡回に切り替え、継続）
 - データは履歴を持たない `data` ブランチに常に最新1件だけを置く
   （`scripts/publish_data.sh` が amend + force push で差し替え）。
   ページはそのデータを raw.githubusercontent.com 経由で読む
